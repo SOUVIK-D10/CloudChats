@@ -8,11 +8,15 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
+import com.sopvlight.cloudchat_backend.Security.Auth.Filter.SubscriptionSecurityInterceptor;
 import com.sopvlight.cloudchat_backend.Security.Auth.Filter.WebSocketAuthInterceptor;
 
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
+
+    @Autowired
+    private SubscriptionSecurityInterceptor subscriptionSecurityInterceptor;
 
     @Autowired
     private WebSocketAuthInterceptor authInterceptor;
@@ -35,5 +39,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
         registration.interceptors(authInterceptor);
+        registration.interceptors(subscriptionSecurityInterceptor);
     }
 }

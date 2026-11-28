@@ -1,0 +1,77 @@
+import React from 'react';
+import type { MessageDTO } from '../dtos/message.dto';
+import { useAuthStore } from '../state/useAuthStore';
+
+
+interface MyMessageProps {
+  message: MessageDTO;
+}
+
+export const MyMessage: React.FC<MyMessageProps> = ({ message }) => {
+  const formattedTime = new Date(message.timestamp).toLocaleTimeString([], { 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
+
+  // Short messages get a vertical boost up to 32px, tapering off as length increases
+  const MAX_BUFF = 32;
+  const floatUpBuff = Math.max(0, MAX_BUFF - message.content.length * 0.4);
+
+  return (
+    <div 
+      className="flex flex-col items-end justify-end h-full min-w-[220px] max-w-xs py-6 flex-shrink-0 transition-all duration-300"
+      style={{ transform: `translateY(-${floatUpBuff}px)` }}
+    >
+      <div className="flex items-center gap-2 mb-2 px-1">
+        <span className="text-[10px] text-gray-400">{formattedTime}</span>
+        <span className="text-xs text-blue-400 font-medium">You</span>
+      </div>
+
+      {/* Dialog Box with Extended Corner Tail */}
+      <div className="bg-blue-600/90 border border-blue-400/40 text-white px-5 py-3 rounded-2xl rounded-br-none backdrop-blur-md shadow-xl text-sm relative
+                      after:content-[''] after:absolute after:-bottom-3 after:right-0 after:w-0 after:h-0 
+                      after:border-l-[12px] after:border-l-transparent 
+                      after:border-t-[12px] after:border-t-blue-600/90"
+      >
+        <p className="break-words leading-relaxed">{message.content}</p>
+      </div>
+    </div>
+  );
+};
+
+
+interface TheirMessageProps {
+  message: MessageDTO;
+}
+
+export const TheirMessage: React.FC<TheirMessageProps> = ({ message }) => {
+  const formattedTime = new Date(message.timestamp).toLocaleTimeString([], { 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
+
+  // Short incoming messages get pushed downward by up to 32px, tapering off for longer text
+  const MAX_BUFF = 32;
+  const floatDownBuff = Math.max(0, MAX_BUFF - message.content.length * 0.4);
+
+  return (
+    <div 
+      className="flex flex-col items-start justify-start h-full min-w-[220px] max-w-xs py-6 flex-shrink-0 transition-all duration-300"
+      style={{ transform: `translateY(${floatDownBuff}px)` }}
+    >
+      {/* Dialog Box with Extended Top-Left Corner Tail */}
+      <div className="bg-white/10 border border-white/20 text-gray-200 px-5 py-3 rounded-2xl rounded-tl-none backdrop-blur-md shadow-xl text-sm relative mb-2
+                      after:content-[''] after:absolute after:-top-3 after:left-0 after:w-0 after:h-0 
+                      after:border-r-[12px] after:border-r-transparent 
+                      after:border-b-[12px] after:border-b-white/10"
+      >
+        <p className="break-words leading-relaxed">{message.content}</p>
+      </div>
+
+      <div className="flex items-center gap-2 px-1">
+        <span className="text-xs text-gray-300 font-medium">{message.sender_username}</span>
+        <span className="text-[10px] text-gray-500">{formattedTime}</span>
+      </div>
+    </div>
+  );
+};

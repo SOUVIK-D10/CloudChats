@@ -3,6 +3,7 @@ package com.sopvlight.cloudchat_backend.Users.Service;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.security.autoconfigure.SecurityProperties.User;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -22,8 +23,9 @@ import com.sopvlight.cloudchat_backend.Security.Auth.Repo.RefreshTokenRepo;
 import com.sopvlight.cloudchat_backend.Security.Auth.Service.JWTService;
 import com.sopvlight.cloudchat_backend.Security.Auth.Service.RefreshTokenService;
 import com.sopvlight.cloudchat_backend.Standards.Time;
+import com.sopvlight.cloudchat_backend.Users.DTO.SignInDTO;
+import com.sopvlight.cloudchat_backend.Users.DTO.SignUpDTO;
 import com.sopvlight.cloudchat_backend.Users.DTO.TokenDTO;
-import com.sopvlight.cloudchat_backend.Users.DTO.UserDTO;
 import com.sopvlight.cloudchat_backend.Users.Entity.Users;
 import com.sopvlight.cloudchat_backend.Users.Repo.UserRepo;
 
@@ -48,18 +50,16 @@ public class UserService implements UserDetailsService {
         this.context = context;
     }
 
-    public HttpStatus register(Users user) throws GeneralException {
-        if (db.findByEmail(user.getEmail()) != null)
+    public HttpStatus register(SignUpDTO dto) throws GeneralException {
+        if (db.findByEmail(dto.email()) != null)
             throw new GeneralException("409:Email already exists");
         BCryptPasswordEncoder encoder = context.getBean(BCryptPasswordEncoder.class);
-        user.setPassword(encoder.encode(user.getPassword()));
-        user.setCreatedAt(Time.now());
-        user.setLastLogin(Time.now());
+        Users user = new Users(dto.email(),dto.username(),encoder.encode(dto.password()));
         db.save(user);
         return HttpStatus.CREATED;
     }
 
-    public TokenDTO login(UserDTO dto) throws AuthorizationFailureException {
+    public TokenDTO login(SignInDTO dto) throws AuthorizationFailureException {
         AuthenticationManager manager = context.getBean(AuthenticationManager.class);
         Authentication auth = manager
                 .authenticate(new UsernamePasswordAuthenticationToken(dto.email(), dto.password()));
@@ -68,7 +68,7 @@ public class UserService implements UserDetailsService {
         Users user = db.findByEmail(dto.email());
         user.setLastLogin(Time.now());
         db.save(user);
-        return generateToken(user.getEmail(), user.getId(),user.getRole());
+        return generateToken(user.getEmail(), user.getId(),user.getUsername());
     }
 
     private TokenDTO generateToken(String username, int id,String role) {
@@ -93,7 +93,7 @@ public class UserService implements UserDetailsService {
         Users user = db.findById(token.getUserId()).get();
         if (user == null || !user.getEmail().equals(rtService.extractUserName(refreshToken)))
             throw new AuthorizationFailureException("Invalid User");
-        return generateToken(user.getEmail(), user.getId(),user.getRole());
+        return generateToken(user.getEmail(), user.getId(),user.getUsername());
     }
 
     public void endSession(UserDetails usd) throws AuthorizationFailureException {

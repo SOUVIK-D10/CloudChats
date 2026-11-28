@@ -1,5 +1,8 @@
 package com.sopvlight.cloudchat_backend.Users.Controller;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,12 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.sopvlight.cloudchat_backend.Security.Auth.AuthErrors.AuthorizationFailureException;
 import com.sopvlight.cloudchat_backend.Exception.GeneralException;
 import com.sopvlight.cloudchat_backend.Security.Auth.Model.UserData;
+import com.sopvlight.cloudchat_backend.Users.DTO.SignInDTO;
+import com.sopvlight.cloudchat_backend.Users.DTO.SignUpDTO;
 import com.sopvlight.cloudchat_backend.Users.DTO.TokenDTO;
-import com.sopvlight.cloudchat_backend.Users.DTO.UserDTO;
-import com.sopvlight.cloudchat_backend.Users.Entity.Users;
 import com.sopvlight.cloudchat_backend.Users.Service.UserService;
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api/auth")
 public class UserController {
     private UserService service;
     @Autowired
@@ -27,16 +30,17 @@ public class UserController {
         this.service=service;
     }
     @PostMapping("/register")
-    public ResponseEntity<TokenDTO> registerUser(@AuthenticationPrincipal UserData details, @RequestBody Users user) throws GeneralException{
+    public ResponseEntity<TokenDTO> registerUser(@AuthenticationPrincipal UserData details, @RequestBody SignUpDTO user) throws GeneralException{
         return new ResponseEntity<>(service.register(user));
     }
     @PostMapping("/login")
-    public ResponseEntity<TokenDTO> loginUser(@RequestBody UserDTO user) throws AuthorizationFailureException{
+    public ResponseEntity<TokenDTO> loginUser(@RequestBody SignInDTO user) throws AuthorizationFailureException{
         return new ResponseEntity<>(service.login(user),HttpStatus.OK);
     }
     @PostMapping("/refresh")
-    public ResponseEntity<TokenDTO> refreshUser(@RequestHeader(value = "refresh-token",required = false) String refreshToken) throws AuthorizationFailureException{
-        return new ResponseEntity<>(service.refresh(refreshToken),HttpStatus.OK);
+    public ResponseEntity<TokenDTO> refreshUser(@RequestBody Map<String,String> dto) throws AuthorizationFailureException{
+        String token = dto.get("refreshToken");
+        return new ResponseEntity<>(service.refresh(token),HttpStatus.OK);
     }
     @PostMapping("/logout")
     public ResponseEntity<TokenDTO> logoutUser(@AuthenticationPrincipal UserDetails uds) throws AuthorizationFailureException{

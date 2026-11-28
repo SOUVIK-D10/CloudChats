@@ -21,7 +21,6 @@ import com.sopvlight.cloudchat_backend.Exception.GeneralException;
 import com.sopvlight.cloudchat_backend.Message.DTO.SendMessageDTO;
 import com.sopvlight.cloudchat_backend.Message.Service.MessageService;
 import com.sopvlight.cloudchat_backend.Security.Auth.Model.UserData;
-import com.sopvlight.cloudchat_backend.Threads.Controller.ThreadController;
 
 @RestController
 @RequestMapping("/api/messages")
@@ -31,7 +30,7 @@ public class MessageController {
     @Autowired
     public MessageController(MessageService messageService){
         this.messageService=messageService;
-        this.log = LoggerFactory.getLogger(ThreadController.class);
+        this.log = LoggerFactory.getLogger(MessageController.class);
     }
     @PostMapping("/send")
     public ResponseEntity<?> sendMessage(@AuthenticationPrincipal UserData sender, @RequestBody SendMessageDTO dto ) throws GeneralException{

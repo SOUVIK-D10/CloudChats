@@ -40,4 +40,8 @@ public class UserData implements UserDetails{
     public String getRole(){
         return user.getRole();
     }
+
+    public String getUniqueName(){
+        return user.getUsername();
+    }
 }

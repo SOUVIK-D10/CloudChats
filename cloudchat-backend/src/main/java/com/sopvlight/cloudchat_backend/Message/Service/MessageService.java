@@ -13,6 +13,10 @@ import com.sopvlight.cloudchat_backend.Exception.GeneralException;
 import com.sopvlight.cloudchat_backend.Message.DTO.MessageDTO;
 import com.sopvlight.cloudchat_backend.Message.Entity.Message;
 import com.sopvlight.cloudchat_backend.Message.Repo.MessageRepo;
+import com.sopvlight.cloudchat_backend.Threads.Entity.DirectMessageThread;
+import com.sopvlight.cloudchat_backend.Threads.Entity.Thread;
+import com.sopvlight.cloudchat_backend.Threads.Repo.ThreadRepo;
+import com.sopvlight.cloudchat_backend.Threads.Service.DirectMessageThreadService;
 import com.sopvlight.cloudchat_backend.Threads.Service.ThreadService;
 import com.sopvlight.cloudchat_backend.Users.Service.UserService;
 import com.sopvlight.cloudchat_backend.WebSockets.Service.BroadcastService;
@@ -23,15 +27,13 @@ import jakarta.transaction.Transactional;
 public class MessageService {
     private final Logger log = LoggerFactory.getLogger(MessageService.class);
     private final MessageRepo messageRepo;
-    private UserService userService;
-    private BroadcastService broadcastService;
-    private ApplicationContext context;
+    private final UserService userService;
+    private final BroadcastService broadcastService;
     @Autowired
-    public MessageService(MessageRepo messageRepo, UserService userService,BroadcastService broadcastService, ApplicationContext context) {
+    public MessageService(MessageRepo messageRepo, UserService userService,BroadcastService broadcastService) {
         this.messageRepo = messageRepo;
         this.userService=userService;
         this.broadcastService=broadcastService;
-        this.context=context;
     }
     @Transactional
     private MessageDTO saveMessage(Long threadId, String content, int senderId) throws GeneralException{
@@ -51,8 +53,7 @@ public class MessageService {
                                         m.isStarred());
     }
     public void sendMessage(Long threadId, String content, int senderId) throws GeneralException{
-        ThreadService service = context.getBean(ThreadService.class);
-        service.validateMessagingPermissions(senderId,threadId);
+        ThreadService.validateListeningPermissions(senderId, threadId);
         MessageDTO dto = saveMessage(threadId, content, senderId);
         broadcastService.sendMessage(threadId, dto );
     }

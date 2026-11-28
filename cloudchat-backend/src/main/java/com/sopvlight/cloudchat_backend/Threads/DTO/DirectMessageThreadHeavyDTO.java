@@ -1,16 +1,12 @@
 package com.sopvlight.cloudchat_backend.Threads.DTO;
 
 import java.util.List;
-import java.util.Set;
 
+import com.sopvlight.cloudchat_backend.Common.DTO;
 import com.sopvlight.cloudchat_backend.Message.DTO.MessageDTO;
 
-public record OpenedThreadDTO(
+public record DirectMessageThreadHeavyDTO(
     Long id,
     String name,
-    String type,
-    Set<String> participant_usernames,
     List<MessageDTO> messages
-) {
-
-}
+)implements DTO  {}

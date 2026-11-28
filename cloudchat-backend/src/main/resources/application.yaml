@@ -1,9 +1,8 @@
 spring:
-
+  config:
+    import: "optional:file:.env[.properties]"
   application:
     name: cloudchat-backend
-    config:
-    import: optional:file:.env
   
   datasource:
     url: ${DB_URL}
@@ -12,7 +11,7 @@ spring:
     driver-class-name: org.postgresql.Driver
   
   jpa:
-    hibernate: 
+    hibernate:
       ddl-auto: update
     show-sql: true
 

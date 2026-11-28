@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 import com.sopvlight.cloudchat_backend.Standards.Role;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,7 +17,9 @@ public class Users {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
+    @Column(unique = true)
     private String email;
+    @Column(unique = true)
     private String username;
     private String password;
     private String role;
@@ -28,6 +31,8 @@ public class Users {
         this.username = username;
         this.password = password;
         this.role = Role.USER;
+        this.createdAt=LocalDateTime.now();
+        this.lastLogin=LocalDateTime.now();
     }
     public int getId() {
         return id;
