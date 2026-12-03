@@ -22,7 +22,7 @@ const Panel = () => {
       // await new Promise((resolve) => setTimeout(resolve, 3000));
       const response = isReg ? await registerUser(data) : await loginUser(data);
       setAuth(response.data, { email: data.email, username: data.username });
-      console.log("Auth success",response.data);
+      //console.log("Auth success",response.data);
       navigate('/dashboard');
     } catch (error) {
       console.error(error);

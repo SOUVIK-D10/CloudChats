@@ -1,17 +1,19 @@
 import axios from 'axios';
 import { useAuthStore } from '../state/useAuthStore';
 import type { TokenDTO } from '../dtos/auth.dto';
+import { API_BASE_URL } from '../config';
+import { isDev } from '../config';
+
 
 export const api = axios.create({
-  // baseURL: 'http://localhost:8080/api',
-  baseURL: ' https://zack-submammary-jacquiline.ngrok-free.dev/api',
+  baseURL: `${API_BASE_URL}/api`,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
-    'ngrok-skip-browser-warning': 'true',
+    ...(isDev && { 'ngrok-skip-browser-warning': 'true' }),
   },
 });
 
-// 1. Request Interceptor: Attach Bearer Token automatically
 api.interceptors.request.use(
   (config) => {
     const token = useAuthStore.getState().token;
@@ -23,19 +25,37 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// 2. Response Interceptor: Handle Token Expiration & Refresh
-// 2. Response Interceptor: Handle Token Expiration & Refresh safely
+let refreshPromise: Promise<TokenDTO> | null = null;
+
+async function refreshAccessToken(): Promise<TokenDTO> {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post<TokenDTO>(
+        `${API_BASE_URL}/api/auth/refresh`,
+        {},
+        { withCredentials: true }
+      )
+      .then((res) => res.data)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    if (!originalRequest) {
+      return Promise.reject(error);
+    }
     const requestUrl = originalRequest.url || '';
 
-    // GUARD 1: Ignore login, register, and refresh endpoints
     if (
-      requestUrl.includes('/auth/login') || 
-      requestUrl.includes('/auth/register') || 
-      requestUrl.includes('/auth/refresh')
+      requestUrl.endsWith('/auth/login') ||
+      requestUrl.endsWith('/auth/register') ||
+      requestUrl.endsWith('/auth/refresh')
     ) {
       return Promise.reject(error);
     }
@@ -43,31 +63,23 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      // Optional bonus: You can inspect error.response.data.message 
-      // if your backend passes custom error descriptions here!
-
       try {
-        const refreshToken = useAuthStore.getState().refreshToken;
-        if (!refreshToken) {
-          throw new Error('No refresh token available');
+        const newTokens = await refreshAccessToken();
+        const currentUser = useAuthStore.getState().user;
+        if (!currentUser) {
+          throw new Error('Missing user');
         }
 
-        const res = await axios.post<TokenDTO>('http://localhost:8080/api/auth/refresh', {
-          refreshToken: refreshToken,
-        });
+        useAuthStore.getState().setAuth(newTokens, currentUser);
 
-        const newTokens = res.data;
-        
-        useAuthStore.getState().setAuth(
-          newTokens, 
-          useAuthStore.getState().user!
-        );
-
+        originalRequest.headers = originalRequest.headers ?? {};
         originalRequest.headers.Authorization = `Bearer ${newTokens.accessToken}`;
         return api(originalRequest);
       } catch (refreshError) {
         useAuthStore.getState().logout();
-        window.location.href = '/login';
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
         return Promise.reject(refreshError);
       }
     }

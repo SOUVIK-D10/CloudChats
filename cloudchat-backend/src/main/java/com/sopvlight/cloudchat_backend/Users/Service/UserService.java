@@ -1,9 +1,12 @@
 package com.sopvlight.cloudchat_backend.Users.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.security.autoconfigure.SecurityProperties.User;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -71,11 +74,22 @@ public class UserService implements UserDetailsService {
         return generateToken(user.getEmail(), user.getId(),user.getUsername());
     }
 
-    private TokenDTO generateToken(String username, int id,String role) {
+    public String generateSha256(String input) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(input.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 algorithm not found", e);
+        }
+    }
+
+    private TokenDTO generateToken(String username, int id,String uniqueName) {
         String accessToken = jwtService.generateToken(username);
         String refreshToken = rtService.generateToken(username);
-        db2.save(new RefreshToken(id, refreshToken));
-        return new TokenDTO(accessToken, refreshToken,role);
+        String refreshTokenEncode = generateSha256(refreshToken);
+        db2.save(new RefreshToken(id, refreshTokenEncode));
+        return new TokenDTO(accessToken, refreshToken,uniqueName);
     }
 
     @Override
@@ -87,16 +101,17 @@ public class UserService implements UserDetailsService {
     }
 
     public TokenDTO refresh(String refreshToken) throws AuthorizationFailureException {
-        RefreshToken token = db2.findByToken(refreshToken);
+        RefreshToken token = db2.findByToken(generateSha256(refreshToken));
         if (token == null || rtService.isTokenExpired(refreshToken))
             throw new AuthorizationFailureException("Invalid Token");
-        Users user = db.findById(token.getUserId()).get();
-        if (user == null || !user.getEmail().equals(rtService.extractUserName(refreshToken)))
+        Users user = db.findById(token.getUserId()).orElseThrow(() -> new AuthorizationFailureException("Invalid User"));
+        if (!user.getEmail().equals(rtService.extractUserName(refreshToken)))
             throw new AuthorizationFailureException("Invalid User");
         return generateToken(user.getEmail(), user.getId(),user.getUsername());
     }
 
     public void endSession(UserDetails usd) throws AuthorizationFailureException {
+        if (usd == null) throw new AuthorizationFailureException("Invalid User");
         Users user = db.findByEmail(usd.getUsername());
         if (user == null)
             throw new AuthorizationFailureException("Invalid User");

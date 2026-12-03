@@ -52,38 +52,10 @@ export const MessageStream: React.FC<MessageStreamProps> = ({
       <div className="flex-1 px-6 py-4 overflow-y-auto flex flex-col gap-4">
         {messages.map((msg) => {
           const isOwn = msg.sender_username === 'You' || msg.sender_username === currentUsername;
-          const formattedTime = new Date(msg.timestamp).toLocaleTimeString([], { 
-            hour: '2-digit', 
-            minute: '2-digit' 
-          });
-
-          return (
-            <div
-              key={msg.id}
-              className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'} w-full px-4`}
-            >
-              {!isOwn && (
-                <span className="text-[10px] text-gray-400 mb-1 px-1 font-medium">{msg.sender_username}</span>
-              )}
-              <div
-                className={`px-4 py-3 rounded-2xl shadow-md text-sm backdrop-blur-md relative max-w-[65%] break-words ${
-                  isOwn
-                    ? 'bg-blue-600 text-white rounded-br-none'
-                    : msg.sender_username === 'System'
-                    ? 'bg-white/5 border border-white/10 text-gray-400 mx-auto text-center'
-                    : 'bg-white/10 border border-white/15 text-gray-200 rounded-tl-none'
-                }`}
-              >
-                <p className="leading-relaxed">{msg.content}</p>
-                <div
-                  className={`text-[9px] mt-1 flex items-center gap-1 opacity-70 ${
-                    isOwn ? 'justify-end text-blue-200' : 'justify-start text-gray-400'
-                  }`}
-                >
-                  <span>{formattedTime}</span>
-                </div>
-              </div>
-            </div>
+          return isOwn ? (
+            <MyMessage key={msg.id} message={msg} />
+          ) : (
+            <TheirMessage key={msg.id} message={msg} />
           );
         })}
         <div ref={bottomRef} />
@@ -93,7 +65,7 @@ export const MessageStream: React.FC<MessageStreamProps> = ({
 
   // Horizontal Timeline Stream (with auto-scroll container ref)
   return (
-    <div 
+    <div
       ref={horizontalContainerRef}
       className="flex-1 px-8 overflow-x-auto overflow-y-hidden flex items-center gap-6"
     >

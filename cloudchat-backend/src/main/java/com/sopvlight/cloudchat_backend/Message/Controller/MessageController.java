@@ -24,8 +24,10 @@ import com.sopvlight.cloudchat_backend.Security.Auth.Model.UserData;
 
 @RestController
 @RequestMapping("/api/messages")
+
 public class MessageController {
     private MessageService messageService;
+    @SuppressWarnings("unused")
     private final Logger log;
     @Autowired
     public MessageController(MessageService messageService){

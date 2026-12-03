@@ -1,5 +1,5 @@
 import { api } from './api';
-import type { MessageDTO, SendMessageDTO } from '../dtos/message.dto';
+import type { SendMessageDTO } from '../dtos/message.dto';
 import type { DirectMessageThreadLightDTO, DirectMessageThreadHeavyDTO } from '../dtos/thread.dto';
 
 export const chatApi = {

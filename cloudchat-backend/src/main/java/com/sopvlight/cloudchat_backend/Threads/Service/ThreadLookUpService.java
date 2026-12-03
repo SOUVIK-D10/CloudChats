@@ -1,24 +1,22 @@
 package com.sopvlight.cloudchat_backend.Threads.Service;
 
-import java.util.List;
-
 import org.springframework.stereotype.Service;
 
-import com.sopvlight.cloudchat_backend.Common.DTO;
 import com.sopvlight.cloudchat_backend.Exception.GeneralException;
 import com.sopvlight.cloudchat_backend.Threads.Entity.Thread;
 import com.sopvlight.cloudchat_backend.Threads.Repo.ThreadRepo;
 
 
 @Service
-public class ThreadService {
+public class ThreadLookUpService {
     // private GroupMessageThreadService gmService;
-    private DirectMessageThreadService dmService;
     private ThreadRepo repo;
-    public static boolean validateListeningPermissions(int userId, Thread thread){
-        return true;
+
+    ThreadLookUpService(ThreadRepo repo){
+        this.repo = repo;
     }
-    public static boolean validateListeningPermissions(int userId, Long threadId){
-        return true;
+    
+    public Thread getThreadById(Long threadId) throws GeneralException{
+        return repo.findById(threadId).orElseThrow(() -> new GeneralException("400:No Such Thread Exists"));
     }
 }

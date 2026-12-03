@@ -1,5 +1,7 @@
 package com.sopvlight.cloudchat_backend.Threads.Entity;
 
+import com.sopvlight.cloudchat_backend.Exception.GeneralException;
+
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
@@ -34,5 +36,18 @@ public class ChannelThread extends Thread {
 
     public void setPublic(boolean aPublic) {
         isPublic = aPublic;
+    }
+
+    @Override
+    public boolean validateListeningPermissions(int userId) {
+        if(isPublic) return true;
+        return false;
+    }
+
+    @Override
+    public void validateMessagingPermissions(int senderId) throws GeneralException {
+        if (senderId != this.adminId) {
+            throw new GeneralException("401:Not Authorized to send message of this channel");
+        }
     }
 }

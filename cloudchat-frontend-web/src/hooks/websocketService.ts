@@ -4,42 +4,24 @@ import { useMessageStore } from '../state/useMessageStore';
 import type { MessageDTO } from '../dtos/message.dto';
 import { useThreadStore } from '../state/useThreadStore';
 import type { DirectMessageThreadLightDTO } from '../dtos/thread.dto';
+import { createStompClient } from '../components/WSUtils';
+
 
 class WebSocketService {
   private client: Client | null = null;
   private currentSubscription: any = null;
   private newThreadSubscription: any = null;
-  private username: string | null = useAuthStore.getState().username;
+  
 
   public connect() {
     if (this.client && this.client.active) return;
 
     const token = useAuthStore.getState().token;
-    
-
-    this.client = new Client({
-      brokerURL: 'wss://zack-submammary-jacquiline.ngrok-free.dev/ws-chat',
-      connectHeaders: {
-        Authorization: token ? `Bearer ${token}` : '',
-      },
-      reconnectDelay: 5000, // Auto-reconnect after 5 seconds if connection drops
-      heartbeatIncoming: 4000,
-      heartbeatOutgoing: 4000,
-      debug: (str) => {
-        console.log('[STOMP DEBUG]:', str);
-      },
-      onConnect: () => {
-        console.log('Successfully connected to WebSocket server!');
-      },
-      onStompError: (frame) => {
-        console.error('Broker reported error: ' + frame.headers['message']);
-        console.error('Details: ' + frame.body);
-      },
-      onWebSocketError: (event) => {
-        console.error('WebSocket error observed:', event);
-      },
-    });
-
+    if(token === null) {
+      console.warn('Cannot connect to WebSocket: No auth token available.');
+      return;
+    }
+    this.client = createStompClient(token);
     this.client.activate();
   }
 
@@ -64,17 +46,16 @@ class WebSocketService {
         
         // Push live incoming message directly into your message store
         useMessageStore.getState().addMessage(threadId, messageDTO);
-        console.log(`[LIVE MESSAGE RECEIVED] on thread #${threadId}:`, messageDTO);
+        //console.log(`[LIVE MESSAGE RECEIVED] on thread #${threadId}:`, messageDTO);
       } catch (error) {
         console.error('Failed to parse incoming WebSocket message body:', error);
       }
     });
 
-    console.log(`Subscribed to live updates for thread #${threadId}`);
+    //console.log(`Subscribed to live updates for thread #${threadId}`);
   }
   public subscribeForNewThreads() {
   const username = useAuthStore.getState().username;
-  this.username = username;
 
   if (!this.client || !this.client.connected || !username) {
     console.warn('STOMP client or username not ready. Retrying new thread subscription...');
@@ -90,7 +71,7 @@ class WebSocketService {
     try {
       const threadDTO: DirectMessageThreadLightDTO = JSON.parse(message.body);
       useThreadStore.getState().addThread(threadDTO);
-      console.log('[ALERT] New Thread Connection');
+      //console.log('[ALERT] New Thread Connection');
     } catch (error) {
       console.error('Failed to parse incoming WebSocket message body:', error);
     }
@@ -104,7 +85,7 @@ class WebSocketService {
       }
       this.client.deactivate();
       this.client = null;
-      console.log('Disconnected from WebSocket server.');
+      //console.log('Disconnected from WebSocket server.');
     }
   }
 }

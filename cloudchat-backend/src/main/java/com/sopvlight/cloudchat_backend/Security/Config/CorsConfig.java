@@ -1,28 +1,44 @@
 package com.sopvlight.cloudchat_backend.Security.Config;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource; // <-- Corrected import (removed .reactive)
+import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
 @Configuration
 public class CorsConfig {
 
+    private final List<String> allowedOrigins;
+
+    public CorsConfig(
+            @Value("${software.cors.mode:production}") String corsMode,
+            @Value("${software.cors.production-origin:https://fluffy-lolly-682538.netlify.app}") String productionOrigin) {
+        if ("production".equals(corsMode)) {
+            this.allowedOrigins = new ArrayList<>();
+            this.allowedOrigins.add(productionOrigin);
+        } else if ("development".equals(corsMode)) {
+            this.allowedOrigins = new ArrayList<>();
+            this.allowedOrigins.add("http://localhost:5173");
+            this.allowedOrigins.add("http://localhost:5174");
+            this.allowedOrigins.add("http://localhost:5175");
+            this.allowedOrigins.add("https://*.trycloudflare.com");
+            this.allowedOrigins.add("http://*.trycloudflare.com");
+        } else {
+            this.allowedOrigins = List.of();
+        }
+    }
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(Arrays.asList(
-            "https://fluffy-lolly-682538.netlify.app",
-            "http://localhost:3000",
-            "http://localhost:5173",
-            "https://*.trycloudflare.com",
-            "http://*.trycloudflare.com",
-            "null"
-        ));
+        config.setAllowedOriginPatterns(allowedOrigins);
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         config.setAllowedHeaders(Arrays.asList("*"));
         config.setAllowCredentials(true);

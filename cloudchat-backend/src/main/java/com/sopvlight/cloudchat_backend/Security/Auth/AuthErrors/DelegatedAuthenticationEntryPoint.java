@@ -23,7 +23,7 @@ public class DelegatedAuthenticationEntryPoint implements AuthenticationEntryPoi
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 
         Map<String, Object> body = new HashMap<>();
-        body.put("timestamp", System.currentTimeMillis()); // Or use your Time.now()
+        body.put("timestamp", System.currentTimeMillis());
         body.put("status", HttpServletResponse.SC_UNAUTHORIZED);
         body.put("error", "Unauthorized");
         body.put("message", request.getAttribute("expired_exception_message") != null

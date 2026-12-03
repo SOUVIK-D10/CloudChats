@@ -2,7 +2,7 @@ package com.sopvlight.cloudchat_backend.Threads.Entity;
 
 import java.time.LocalDateTime;
 
-import com.sopvlight.cloudchat_backend.Common.DTO;
+import com.sopvlight.cloudchat_backend.Exception.GeneralException;
 
 import jakarta.persistence.*;
 
@@ -48,4 +48,6 @@ public abstract class Thread {
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
+    public abstract boolean validateListeningPermissions(int userId);
+    public abstract void validateMessagingPermissions(int senderId) throws GeneralException;
 }

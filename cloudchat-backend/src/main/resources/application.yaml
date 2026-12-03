@@ -12,8 +12,8 @@ spring:
   
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: validate
+    # show-sql: true
 
   cache:
     type: redis
@@ -32,14 +32,20 @@ software:
     refresh:
       secret: ${JWT_REFRESH_SECRET}
       life: ${JWT_REFRESH_LIFE}
-  cros:
-    allowed-origin: https://fluffy-lolly-682538.netlify.app, http://localhost:3000
-  
+  cors:
+    production-origin: ${CORS_PRODUCTION_ORIGIN:https://fluffy-lolly-682538.netlify.app}
+    mode: ${CORS_MODE:production}
+  cookie:
+    sameSite: ${SOFTWARE_COOKIE_SAMESITE:Lax}
+    secure: ${SOFTWARE_COOKIE_SECURE:true}
+
 logging:
   level:
     root: INFO
-    org.springframework.web: DEBUG
-    com.sopvlight.cloudchat_backend: DEBUG
+    com.sopvlight.cloudchat_backend: INFO
+    org.springframework.web: WARN
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
   file:
     name: logs/cloudchat-backend.log
     max-size: 100MB

@@ -1,6 +1,9 @@
 package com.sopvlight.cloudchat_backend.Threads.Entity;
 
 import java.time.LocalDateTime;
+
+import com.sopvlight.cloudchat_backend.Exception.GeneralException;
+
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
@@ -81,5 +84,15 @@ public class GroupChatThread extends Thread {
     }
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    @Override
+    public boolean validateListeningPermissions(int userId) {
+        return false;
+    }
+
+    @Override
+    public void validateMessagingPermissions(int senderId) throws GeneralException {
+        
     }
 }

@@ -24,11 +24,11 @@ import com.sopvlight.cloudchat_backend.WebSockets.Service.BroadcastService;
 
 @Service
 public class DirectMessageThreadService {
-    // private ThreadRepo threadRepo;
     private DirectMessageThreadRepo dmRepo;
     private UserService userService;
     private MessageService messageService;
     private BroadcastService broadcastService;
+    @SuppressWarnings("unused")
     private final Logger log;
 
     @Autowired
@@ -84,27 +84,6 @@ public class DirectMessageThreadService {
                                                         .collect(Collectors.toList());
         return dtos;
     }
-
-    public static void validateMessagingPermissions(int senderId, DirectMessageThread thread) throws GeneralException {
-        if(senderId != thread.getUserOneId() && senderId != thread.getUserTwoId()){
-            throw new GeneralException("401:Not Member of this chat");
-        }
-        if(thread.getUserOneBlocked() || thread.getUserTwoBlocked()){
-            if(senderId == thread.getUserOneId() && thread.getUserOneBlocked()) throw new GeneralException("400:Un-block first");
-            else if(senderId == thread.getUserTwoId() && thread.getUserTwoBlocked()) throw new GeneralException("400:Un-block first");
-            else throw new GeneralException("403:You Are Blocked");
-        }
-    }
-    public boolean validateListeningPermissions(int userId, DirectMessageThread thread) throws GeneralException {
-        if(userId != thread.getUserOneId() || userId != thread.getUserTwoId()){
-            return false;
-        }
-        return true;
-    }
-    // public static boolean validateListeningPermissions(int userId, Long threadId) throws GeneralException {
-
-    //     return true;
-    // }
 
     
     public static DirectMessageThreadHeavyDTO mapToHeavyDTO(int userId, DirectMessageThread thread,List<MessageDTO> messageDTOs){

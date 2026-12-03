@@ -1,3 +1,5 @@
 logs/
 *.bat
 test/
+.vscode/
+.github/

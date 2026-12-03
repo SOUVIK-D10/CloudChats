@@ -16,8 +16,11 @@ public class Member {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @SuppressWarnings("unused")
     private Integer userId;
+    @SuppressWarnings("unused")
     private Long threadId;
+
     @Enumerated(EnumType.STRING)
     private MemberRoles role;
     private boolean isMuted = false;

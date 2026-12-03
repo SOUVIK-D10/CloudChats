@@ -6,18 +6,13 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 
 import com.sopvlight.cloudchat_backend.Exception.GeneralException;
 import com.sopvlight.cloudchat_backend.Message.DTO.MessageDTO;
 import com.sopvlight.cloudchat_backend.Message.Entity.Message;
 import com.sopvlight.cloudchat_backend.Message.Repo.MessageRepo;
-import com.sopvlight.cloudchat_backend.Threads.Entity.DirectMessageThread;
-import com.sopvlight.cloudchat_backend.Threads.Entity.Thread;
-import com.sopvlight.cloudchat_backend.Threads.Repo.ThreadRepo;
-import com.sopvlight.cloudchat_backend.Threads.Service.DirectMessageThreadService;
-import com.sopvlight.cloudchat_backend.Threads.Service.ThreadService;
+import com.sopvlight.cloudchat_backend.Threads.Service.ThreadLookUpService;
 import com.sopvlight.cloudchat_backend.Users.Service.UserService;
 import com.sopvlight.cloudchat_backend.WebSockets.Service.BroadcastService;
 
@@ -25,15 +20,18 @@ import jakarta.transaction.Transactional;
 
 @Service
 public class MessageService {
+    @SuppressWarnings("unused")
     private final Logger log = LoggerFactory.getLogger(MessageService.class);
     private final MessageRepo messageRepo;
     private final UserService userService;
     private final BroadcastService broadcastService;
+    private final ThreadLookUpService threadService;
     @Autowired
-    public MessageService(MessageRepo messageRepo, UserService userService,BroadcastService broadcastService) {
+    public MessageService(MessageRepo messageRepo, UserService userService,BroadcastService broadcastService, ThreadLookUpService threadService) {
         this.messageRepo = messageRepo;
         this.userService=userService;
         this.broadcastService=broadcastService;
+        this.threadService=threadService;
     }
     @Transactional
     private MessageDTO saveMessage(Long threadId, String content, int senderId) throws GeneralException{
@@ -53,7 +51,7 @@ public class MessageService {
                                         m.isStarred());
     }
     public void sendMessage(Long threadId, String content, int senderId) throws GeneralException{
-        ThreadService.validateListeningPermissions(senderId, threadId);
+        threadService.getThreadById(threadId).validateMessagingPermissions(senderId);
         MessageDTO dto = saveMessage(threadId, content, senderId);
         broadcastService.sendMessage(threadId, dto );
     }
@@ -73,7 +71,7 @@ public class MessageService {
         msg.setContent(content);
         messageRepo.save(msg);
         MessageDTO dto = mapMessageToMessageDTO(msg);
-        broadcastService.sendEditedMessage(threadId, dto);
+        broadcastService.sendMessage(threadId, dto);
     }
     public void deleteMessage(int userId, Long threadId, Long id) throws GeneralException {
         int ok = messageRepo.softDeleteById(id, threadId, userId); 
