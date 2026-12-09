@@ -1,11 +1,12 @@
 package com.sopvlight.cloudchat_backend.Security.Auth.AuthErrors;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
+
+import com.sopvlight.cloudchat_backend.Security.Utility.SecurityErrorResponseMapper;
 
 import io.jsonwebtoken.io.IOException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,14 +23,11 @@ public class DelegatedAuthenticationEntryPoint implements AuthenticationEntryPoi
         response.setContentType("application/json");
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 
-        Map<String, Object> body = new HashMap<>();
-        body.put("timestamp", System.currentTimeMillis());
-        body.put("status", HttpServletResponse.SC_UNAUTHORIZED);
-        body.put("error", "Unauthorized");
-        body.put("message", request.getAttribute("expired_exception_message") != null
-                ? request.getAttribute("expired_exception_message")
-                : "Token is invalid or expired");
-        body.put("path", request.getServletPath());
+        String msg = request.getAttribute("expired_exception_message") != null
+                ? (String) request.getAttribute("expired_exception_message")
+                : "Token is invalid or expired";
+                
+        Map<String, Object> body = SecurityErrorResponseMapper.mapErrorResponse(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized", msg, request.getServletPath());
 
         final ObjectMapper mapper = new ObjectMapper();
         mapper.writeValue(response.getOutputStream(), body);
