@@ -3,26 +3,28 @@ spring:
     import: "optional:file:.env[.properties]"
   application:
     name: cloudchat-backend
-  
+
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
-  
+
   jpa:
     hibernate:
       ddl-auto: validate
     # show-sql: true
 
-  cache:
-    type: redis
+  data:
     redis:
-      host: 127.0.0.1
-      port: 6379
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
       ssl:
         enabled: false
-        time-to-live: 900000
+
+  cache:
+    type: redis
 
 software:
   jwt:

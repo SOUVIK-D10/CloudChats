@@ -16,6 +16,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.sopvlight.cloudchat_backend.Security.Auth.AuthErrors.DelegatedAuthenticationEntryPoint;
+import com.sopvlight.cloudchat_backend.Security.Auth.Filter.AuthRateLimitFilter;
 import com.sopvlight.cloudchat_backend.Security.Auth.Filter.JWTFilter;
 import com.sopvlight.cloudchat_backend.Standards.Links;
 import com.sopvlight.cloudchat_backend.Users.Service.UserService;
@@ -25,10 +26,12 @@ import com.sopvlight.cloudchat_backend.Users.Service.UserService;
 public class SecurityConfig {
     private JWTFilter jwtfilter;
     private DelegatedAuthenticationEntryPoint authEntryPoint;
+    private AuthRateLimitFilter authRateLimitFilter;
     @Autowired
-    public SecurityConfig(JWTFilter jwtfilter,DelegatedAuthenticationEntryPoint authEntryPoint) {
+    public SecurityConfig(JWTFilter jwtfilter,DelegatedAuthenticationEntryPoint authEntryPoint, AuthRateLimitFilter authRateLimitFilter) {
         this.jwtfilter = jwtfilter;
         this.authEntryPoint=authEntryPoint;
+        this.authRateLimitFilter=authRateLimitFilter;
     }
 
     @Bean
@@ -48,7 +51,8 @@ public class SecurityConfig {
                                 Links.PUBLIC_ENDPOINTS)
                         .permitAll()
                         .anyRequest().authenticated())
-                .addFilterBefore(jwtfilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(authRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtfilter,UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
