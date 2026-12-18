@@ -53,6 +53,7 @@ public class DirectMessageThreadService {
             thread = dmRepo.save(thread);
             id=thread.getId();
             broadcastService.newThreadNotification(usernameSecond, mapToLightDTO(otherUserId, thread));
+            log.info(usernameSecond+" got notified");
         }
 
         return id;

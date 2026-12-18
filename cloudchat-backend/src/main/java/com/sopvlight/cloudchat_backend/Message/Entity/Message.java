@@ -107,6 +107,9 @@ public class Message {
     public void read() {
         this.isRead = true;
     }
+    public void unread(){
+        this.isRead = false;
+    }
 
     public void toggleStarred() {
         this.isStarred = !this.isStarred;

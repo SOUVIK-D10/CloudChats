@@ -27,19 +27,28 @@ api.interceptors.request.use(
 
 let refreshPromise: Promise<TokenDTO> | null = null;
 
-async function refreshAccessToken(): Promise<TokenDTO> {
+export async function refreshAccessToken(): Promise<TokenDTO> {
+  // Inside refreshAccessToken() or right after setAuth(...)
+  console.log('Access token in memory1:', useAuthStore.getState().token);
   if (!refreshPromise) {
     refreshPromise = axios
       .post<TokenDTO>(
         `${API_BASE_URL}/api/auth/refresh`,
         {},
-        { withCredentials: true }
+        {
+          withCredentials: true,
+          headers: {
+            ...(isDev && { 'ngrok-skip-browser-warning': 'true' }),
+          },
+        }
       )
       .then((res) => res.data)
       .finally(() => {
         refreshPromise = null;
       });
   }
+  // Inside refreshAccessToken() or right after setAuth(...)
+  console.log('Access token in memory2:', useAuthStore.getState().token);
   return refreshPromise;
 }
 
@@ -65,20 +74,24 @@ api.interceptors.response.use(
 
       try {
         const newTokens = await refreshAccessToken();
+        // Inside refreshAccessToken() or right after setAuth(...)
+        console.log('Access token in memory3:', useAuthStore.getState().token);
         const currentUser = useAuthStore.getState().user;
-        if (!currentUser) {
-          throw new Error('Missing user');
-        }
+        // if (!currentUser) {
+        //   throw new Error('Missing user');
+        // }
 
         useAuthStore.getState().setAuth(newTokens, currentUser);
+        // Inside refreshAccessToken() or right after setAuth(...)
+        console.log('Access token in memory4:', useAuthStore.getState().token);
 
         originalRequest.headers = originalRequest.headers ?? {};
         originalRequest.headers.Authorization = `Bearer ${newTokens.accessToken}`;
         return api(originalRequest);
       } catch (refreshError) {
         useAuthStore.getState().logout();
-        if (window.location.pathname !== '/login') {
-          window.location.href = '/login';
+        if (window.location.pathname !== '/auth') {
+          window.location.href = '/auth';
         }
         return Promise.reject(refreshError);
       }

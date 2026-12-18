@@ -4,7 +4,7 @@ import type { DirectMessageThreadLightDTO } from '../dtos/thread.dto';
 import { chatApi } from '../hooks/chatApi';
 
 interface ThreadState {
-  activeThreadId: number;
+  activeThreadId: number|null;
   threads: DirectMessageThreadLightDTO[];
   isLoadingThreads: boolean;
   setActiveThreadId: (id: number) => void;
@@ -16,7 +16,7 @@ interface ThreadState {
 export const useThreadStore = create<ThreadState>()(
   persist(
     (set, get) => ({
-      activeThreadId: 1,
+      activeThreadId: null,
       threads: [],
       isLoadingThreads: false,
 
@@ -48,9 +48,11 @@ export const useThreadStore = create<ThreadState>()(
       addThread: (thread) => {
         set((state) => {
           // Prevent duplicate threads by checking if the ID already exists
+          console.log("[DEBUG] Got Thread ", thread);
           const threadExists = state.threads.some((t) => t.id === thread.id);
-
+          console.log("Exists so not adding");
           if (threadExists) return state;
+          console.log("Added --")
 
           return {
             threads: [thread, ...state.threads], // Adds the new thread to the top of the list

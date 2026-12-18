@@ -9,7 +9,7 @@ interface MessageState {
   updateMessage: (threadId: number, updatedMessage: MessageDTO) => void;
   removeMessage: (threadId: number, messageId: number) => void;
   togglePinMessage: (threadId: number, messageId: number) => void;
-  loadThreadHistory: (threadId: number) => Promise<void>;
+  loadThreadHistory: (threadId: number | null) => Promise<void>;
 }
 
 export const useMessageStore = create<MessageState>((set, get) => ({
@@ -20,17 +20,22 @@ export const useMessageStore = create<MessageState>((set, get) => ({
       messagesByThread: { ...state.messagesByThread, [threadId]: messages },
     })),
 
-  addMessage: (threadId, message) =>
-    set((state) => {
-      const current = state.messagesByThread[threadId] || [];
-      if (current.some((m) => m.id === message.id)) return state;
-      return {
-        messagesByThread: {
-          ...state.messagesByThread,
-          [threadId]: [...current, message],
-        },
-      };
-    }),
+  addMessage: (threadId, message) => {
+    const current = get().messagesByThread[threadId] || [];
+    const exists = current.some((m) => m.id === message.id);
+
+    if (exists) {
+      get().updateMessage(threadId, message);
+      return;
+    }
+
+    set((state) => ({
+      messagesByThread: {
+        ...state.messagesByThread,
+        [threadId]: [...(state.messagesByThread[threadId] || []), message],
+      },
+    }));
+  },
 
   // Overrides content and sets isEdited: true when an edit arrives
   updateMessage: (threadId, updatedMessage) =>
@@ -74,8 +79,9 @@ export const useMessageStore = create<MessageState>((set, get) => ({
       };
     }),
 
-  loadThreadHistory: async (threadId: number) => {
+  loadThreadHistory: async (threadId: number | null) => {
     try {
+      if (threadId === null) return;
       const heavyDTO = await chatApi.getChatById(threadId);
       get().setMessages(threadId, heavyDTO.messages || []);
     } catch (error) {

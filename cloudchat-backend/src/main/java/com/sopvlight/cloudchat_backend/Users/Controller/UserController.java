@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.sopvlight.cloudchat_backend.Security.Auth.AuthErrors.AuthorizationFailureException;
 import com.sopvlight.cloudchat_backend.Exception.GeneralException;
+import com.sopvlight.cloudchat_backend.Message.Service.MessageService;
 import com.sopvlight.cloudchat_backend.Security.Auth.Model.UserData;
 import com.sopvlight.cloudchat_backend.Users.DTO.SignInDTO;
 import com.sopvlight.cloudchat_backend.Users.DTO.SignUpDTO;
@@ -24,6 +25,10 @@ import com.sopvlight.cloudchat_backend.Users.DTO.TokenDTO;
 import com.sopvlight.cloudchat_backend.Users.Service.UserService;
 
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+
 @RestController
 @RequestMapping("/api/auth")
 public class UserController {
@@ -31,6 +36,7 @@ public class UserController {
     private final boolean secureCookie;
     private final String sameSitePolicy;
     private final long maxAge;
+    private final Logger log = LoggerFactory.getLogger(MessageService.class);
     @Autowired
     public UserController(UserService service, 
     @Value("${software.cookie.secure:true}") boolean secureCookie, 
@@ -38,12 +44,17 @@ public class UserController {
     @Value("${software.cookie.maxAge:36000000}") long maxAge){
         this.service=service;
         this.secureCookie=secureCookie;
+        System.out.println("Secure "+secureCookie);
         this.sameSitePolicy=sameSitePolicy;
+        System.out.println("POLICY:"+sameSitePolicy);
         this.maxAge=maxAge;
     }
     @PostMapping("/register")
-    public ResponseEntity<TokenDTO> registerUser(@AuthenticationPrincipal UserData details, @Valid @RequestBody SignUpDTO user) throws GeneralException{
-        return new ResponseEntity<>(service.register(user));
+    public ResponseEntity<TokenDTO> registerUser( @Valid @RequestBody SignUpDTO user) throws GeneralException{
+        log.info("Got a user "+user.username());
+        ResponseEntity<TokenDTO> response = new ResponseEntity<>(service.register(user));
+        log.info("Finished register "+user.username());
+        return response;
     }
     @PostMapping("/login")
     public ResponseEntity<TokenDTO> loginUser(@Valid @RequestBody SignInDTO user) throws AuthorizationFailureException{
@@ -60,6 +71,7 @@ public class UserController {
         String token = (cookieToken != null && !cookieToken.isBlank())
                 ? cookieToken
                 : null;
+        // log.debug(token + "Recived ---------- Trying to refresh");
 
         if (token == null || token.isBlank()) {
             throw new AuthorizationFailureException("Missing refresh token");
@@ -79,6 +91,8 @@ public class UserController {
                 .build();
     }
     private ResponseCookie buildRefreshCookie(String value, Duration maxAge) {
+        // log.info("Cookie Built");
+        // log.info("We got "+sameSitePolicy+" and "+secureCookie);
         return ResponseCookie.from("refresh_token", value)
                 .httpOnly(true)
                 .secure(secureCookie)

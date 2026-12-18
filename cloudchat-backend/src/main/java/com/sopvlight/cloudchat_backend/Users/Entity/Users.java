@@ -2,10 +2,11 @@ package com.sopvlight.cloudchat_backend.Users.Entity;
 
 import java.time.LocalDateTime;
 
-import com.sopvlight.cloudchat_backend.Standards.Role;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -17,14 +18,19 @@ public class Users {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
-    @Column(unique = true)
+    @Column(unique = true, nullable = false, updatable = false)
     private String email;
-    @Column(unique = true)
+    @Column(unique = true, nullable = false, updatable = false)
     private String username;
+    @Column(unique = false, nullable = false, updatable = true)
     private String password;
-    private String role;
+    @Enumerated(EnumType.STRING)
+    private Role role;
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+    @Column(nullable = false, updatable = false)
     private LocalDateTime lastLogin;
+    
     public Users(){}
     public Users(String email, String username, String password) {
         this.email = email;
@@ -67,10 +73,10 @@ public class Users {
     public void setLastLogin(LocalDateTime lastLogin) {
         this.lastLogin = lastLogin;
     }
-    public void setRole(String role) {
+    public void setRole(Role role) {
         this.role = role;
     }
-    public String getRole() {
+    public Role getRole() {
         return role;
     }
 }

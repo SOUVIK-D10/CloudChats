@@ -8,6 +8,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.sopvlight.cloudchat_backend.Users.Entity.Role;
 import com.sopvlight.cloudchat_backend.Users.Entity.Users;
 
 import io.jsonwebtoken.lang.Collections;
@@ -37,7 +38,7 @@ public class UserData implements UserDetails{
         return user.getId();
     }
     
-    public String getRole(){
+    public Role getRole(){
         return user.getRole();
     }
 

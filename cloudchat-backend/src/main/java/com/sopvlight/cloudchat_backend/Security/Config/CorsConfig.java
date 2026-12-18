@@ -26,6 +26,7 @@ public class CorsConfig {
         } else if ("development".equals(corsMode)) {
             this.allowedOrigins = new ArrayList<>();
             this.allowedOrigins.add("http://localhost:5173");
+            this.allowedOrigins.add("http://10.127.161.198:5173");
             this.allowedOrigins.add("http://localhost:5174");
             this.allowedOrigins.add("http://localhost:5175");
             this.allowedOrigins.add("https://*.trycloudflare.com");

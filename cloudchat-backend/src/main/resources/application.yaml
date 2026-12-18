@@ -1,19 +1,19 @@
 spring:
   config:
-    import: "optional:file:.env[.properties]"
+    # import: "optional:file:.env[.properties]"
   application:
     name: cloudchat-backend
 
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:123}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
-      ddl-auto: validate
-    # show-sql: true
+      ddl-auto: update
+    show-sql: true
 
   data:
     redis:
@@ -29,24 +29,24 @@ spring:
 software:
   jwt:
     access:
-      secret: ${JWT_ACCESS_SECRET}
-      life: ${JWT_ACCESS_LIFE}
+      secret: ${JWT_ACCESS_SECRET:eC5zwE7DT2VrWCFXI52rLyuxGBdoHQUycBtMw0AqeGL}
+      life: ${JWT_ACCESS_LIFE:36000000}
     refresh:
-      secret: ${JWT_REFRESH_SECRET}
-      life: ${JWT_REFRESH_LIFE}
+      secret: ${JWT_REFRESH_SECRET:AjAlYxUizvZVHCfPt2UF38S087rY02yBF8lfIokzv4W}
+      life: ${JWT_REFRESH_LIFE:3600000000}
   cors:
     production-origin: ${CORS_PRODUCTION_ORIGIN:https://fluffy-lolly-682538.netlify.app}
-    mode: ${CORS_MODE:production}
+    mode: ${CORS_MODE:development}
   cookie:
     sameSite: ${SOFTWARE_COOKIE_SAMESITE:Lax}
     secure: ${SOFTWARE_COOKIE_SECURE:true}
 
 logging:
   level:
-    root: INFO
-    com.sopvlight.cloudchat_backend: INFO
-    org.springframework.web: WARN
-    org.springframework.security: WARN
+    root: WARN
+    com.sopvlight.cloudchat_backend: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: DEBUG
     org.hibernate.SQL: WARN
   file:
     name: logs/cloudchat-backend.log

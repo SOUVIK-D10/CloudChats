@@ -11,13 +11,13 @@ class WebSocketService {
   private client: Client | null = null;
   private currentSubscription: any = null;
   private newThreadSubscription: any = null;
-  
+
 
   public connect() {
     if (this.client && this.client.active) return;
 
     const token = useAuthStore.getState().token;
-    if(token === null) {
+    if (token === null) {
       console.warn('Cannot connect to WebSocket: No auth token available.');
       return;
     }
@@ -39,11 +39,11 @@ class WebSocketService {
       this.currentSubscription.unsubscribe();
     }
 
-    // Matches your backend destination topic: /topic/thread/{threadId}
+    
     this.currentSubscription = this.client.subscribe(`/topic/thread/${threadId}`, (message) => {
       try {
         const messageDTO: MessageDTO = JSON.parse(message.body);
-        
+
         // Push live incoming message directly into your message store
         useMessageStore.getState().addMessage(threadId, messageDTO);
         //console.log(`[LIVE MESSAGE RECEIVED] on thread #${threadId}:`, messageDTO);
@@ -55,28 +55,33 @@ class WebSocketService {
     //console.log(`Subscribed to live updates for thread #${threadId}`);
   }
   public subscribeForNewThreads() {
-  const username = useAuthStore.getState().username;
+    const username = useAuthStore.getState().username;
 
-  if (!this.client || !this.client.connected || !username) {
-    console.warn('STOMP client or username not ready. Retrying new thread subscription...');
-    setTimeout(() => this.subscribeForNewThreads(), 1000);
-    return;
-  }
-
-  if (this.newThreadSubscription) {
-    this.newThreadSubscription.unsubscribe();
-  }
-
-  this.newThreadSubscription = this.client.subscribe(`/topic/${username}/new-thread`, (message) => {
-    try {
-      const threadDTO: DirectMessageThreadLightDTO = JSON.parse(message.body);
-      useThreadStore.getState().addThread(threadDTO);
-      //console.log('[ALERT] New Thread Connection');
-    } catch (error) {
-      console.error('Failed to parse incoming WebSocket message body:', error);
+    if (!this.client || !this.client.connected || !username) {
+      console.warn('STOMP client or username not ready. Retrying new thread subscription...');
+      setTimeout(() => this.subscribeForNewThreads(), 1000);
+      return;
     }
-  });
-}
+
+    if (this.newThreadSubscription) {
+      this.newThreadSubscription.unsubscribe();
+    }
+
+    this.newThreadSubscription = this.client.subscribe(`/topic/${username}/new/thread`, (message) => {
+      try {
+        const threadDTO: DirectMessageThreadLightDTO = JSON.parse(message.body);
+        useThreadStore.getState().addThread(threadDTO);
+        console.log('[ALERT] New Thread Connection');
+      } catch (error) {
+        console.error('Failed to parse incoming WebSocket message body:', error);
+      }
+    });
+  }
+  // "/topic/thread/" + threadId +"/updates"
+  // public subscribeForReadUpdates(){
+
+  // }
+
 
   public disconnect() {
     if (this.client) {

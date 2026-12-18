@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '../state/useAuthStore';
 import { useSettingsStore } from '../state/useSettingsStore';
 import { useThreadStore } from '../state/useThreadStore';
+import { wsService } from '../hooks/websocketService';
 
 interface VerticalRailProps {
   activeThreadId: number | null;
@@ -66,6 +67,10 @@ export const VerticalRail: React.FC<VerticalRailProps> = ({
   useEffect(() => {
     fetchThreads();
   }, [fetchThreads]);
+
+  useEffect(()=>{
+    if(username) wsService.subscribeForNewThreads();
+  },[username]);
 
   const handleConnectSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

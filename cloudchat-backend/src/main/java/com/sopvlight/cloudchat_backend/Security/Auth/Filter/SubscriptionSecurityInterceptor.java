@@ -74,7 +74,7 @@ public class SubscriptionSecurityInterceptor implements ChannelInterceptor {
                 if (!isParticipant) {
                     throw new AccessDeniedException("Unauthorized subscription to thread " + threadId);
                 }
-            } else if (destination.startsWith("/topic/") && destination.endsWith("/new-thread")) {
+            } else if (destination.startsWith("/topic/") && destination.endsWith("/new/thread")) {
                 if (destination.length() <= 18) {
                     throw new AccessDeniedException("Invalid notification topic");
                 }

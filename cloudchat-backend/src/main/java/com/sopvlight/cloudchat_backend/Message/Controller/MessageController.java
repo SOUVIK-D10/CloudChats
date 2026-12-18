@@ -18,9 +18,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sopvlight.cloudchat_backend.Exception.GeneralException;
+import com.sopvlight.cloudchat_backend.Message.DTO.ReadMessgagesRequestDTO;
 import com.sopvlight.cloudchat_backend.Message.DTO.SendMessageDTO;
 import com.sopvlight.cloudchat_backend.Message.Service.MessageService;
 import com.sopvlight.cloudchat_backend.Security.Auth.Model.UserData;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/messages")
@@ -35,12 +38,12 @@ public class MessageController {
         this.log = LoggerFactory.getLogger(MessageController.class);
     }
     @PostMapping("/send")
-    public ResponseEntity<?> sendMessage(@AuthenticationPrincipal UserData sender, @RequestBody SendMessageDTO dto ) throws GeneralException{
+    public ResponseEntity<?> sendMessage(@AuthenticationPrincipal UserData sender, @Valid @RequestBody SendMessageDTO dto ) throws GeneralException{
         messageService.sendMessage(dto.threadId(), dto.content(), sender.getUserId());
         return new ResponseEntity<>(HttpStatus.OK);
     }
     @PutMapping("/edit/{id}")
-    public ResponseEntity<?> editMessage(@AuthenticationPrincipal UserData sender, @PathVariable Long id,@RequestBody SendMessageDTO dto ) throws GeneralException{
+    public ResponseEntity<?> editMessage(@AuthenticationPrincipal UserData sender, @PathVariable Long id,@Valid @RequestBody SendMessageDTO dto ) throws GeneralException{
         messageService.editMessage(sender.getUserId(),id,dto.threadId(),dto.content());
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
@@ -54,4 +57,15 @@ public class MessageController {
         messageService.pinToggle(sender.getUserId(), threadId,id);
         return new ResponseEntity<>(HttpStatus.OK);
     }
+    @PatchMapping("/star-toggle/{threadId}/{id}")
+    public ResponseEntity<?> starToggle(@AuthenticationPrincipal UserData sender, @PathVariable Long threadId,@PathVariable Long id) throws GeneralException{
+        messageService.starToggle(sender.getUserId(), threadId,id);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+    @PatchMapping("/read")
+    public ResponseEntity<?> pinToggle(@AuthenticationPrincipal UserData reader, @Valid @RequestBody ReadMessgagesRequestDTO dto) throws GeneralException{
+        messageService.readMessage(reader.getUserId(), dto.threadId(), dto.ids() );
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
 }

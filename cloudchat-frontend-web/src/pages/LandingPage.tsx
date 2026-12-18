@@ -25,7 +25,7 @@ const LandingPage: React.FC = () => {
         <div className="flex gap-4">
           <Link 
             to="/auth" 
-            className="px-5 py-2 rounded-full bg-white/20 hover:bg-white/30 text-white font-medium text-sm backdrop-blur-sm transition border border-white/20"
+            className="px-5 py-2 rounded-full  bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm backdrop-blur-sm transition border border-white/20"
           >
             Sign In
           </Link>

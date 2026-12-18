@@ -25,4 +25,19 @@ export const chatApi = {
     async sendMessage(dto: SendMessageDTO): Promise<void> {
         await api.post('/messages/send', dto);
     },
+    async togglePin(threadId: number, id: number): Promise<void> {
+        await api.patch(`/messages/pin-toggle/${threadId}/${id}`);
+    },
+    async toggleStar(threadId: number, id: number): Promise<void> {
+        await api.patch(`/messages/star-toggle/${threadId}/${id}`);
+    },
+    markMessagesRead: async (threadId: number, ids: number[]) => {
+        return api.patch('/messages/read', { threadId, ids });
+    },
+    async editMessage(dto: SendMessageDTO, id: number): Promise<void> {
+        await api.put(`/messages/edit/${id}`, dto);
+    },
+    async deleteMessage(threadId: number, id: number): Promise<void> {
+        await api.delete(`messages/delete/${threadId}/${id}`);
+    },
 };

@@ -58,6 +58,7 @@ export const useAuthStore = create<AuthState>()(
                     user: null,
                     isAuthenticated: false,
                 }),
+                
         }),
         {
             name: 'cloudchat-auth-storage',

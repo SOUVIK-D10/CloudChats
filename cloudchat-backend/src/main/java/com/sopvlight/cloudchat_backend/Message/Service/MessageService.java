@@ -68,6 +68,7 @@ public class MessageService {
         Message msg = messageRepo.findByIdAndThreadIdAndSenderIdAndIsDeletedFalse(id,threadId,userId)
                                     .orElseThrow(()->new GeneralException("400:Either requested message is invalid or you don't have sufficient permissions"));
         msg.edited();
+        msg.unread();
         msg.setContent(content);
         messageRepo.save(msg);
         MessageDTO dto = mapMessageToMessageDTO(msg);
@@ -79,6 +80,17 @@ public class MessageService {
     }
     public void pinToggle(int userId, Long threadId, Long id) throws GeneralException {
         int ok = messageRepo.togglePin(id, threadId, userId); 
+        if(ok < 1) throw new GeneralException("400:Either requested message is invalid or you don't have sufficient permissions");
+    }
+    public void starToggle(int userId, Long threadId, Long id) throws GeneralException {
+        int ok = messageRepo.toggleStar(id, threadId, userId); 
+        if(ok < 1) throw new GeneralException("400:Either requested message is invalid or you don't have sufficient permissions");
+    }
+    @Transactional 
+    public void readMessage(int userId, Long threadId, List<Long> ids) throws GeneralException {
+        if (ids == null || ids.isEmpty()) return;
+        threadService.getThreadById(threadId).validateListeningPermissions(userId);
+        int ok = messageRepo.markMessagesRead(threadId, ids,userId);
         if(ok < 1) throw new GeneralException("400:Either requested message is invalid or you don't have sufficient permissions");
     }
 }

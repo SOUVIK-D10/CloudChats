@@ -9,35 +9,60 @@ import { useMessageStore } from '../state/useMessageStore';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 import { chatApi } from '../hooks/chatApi';
 import { wsService } from '../hooks/websocketService';
+import type { MessageDTO } from '../dtos/message.dto';
+import EditMessageModal from '../components/EditMessageModal';
 
 const Dashboard: React.FC = () => {
   useResponsiveLayout();
 
-  const { username, user } = useAuthStore();
+  const { username, user, token, isAuthenticated } = useAuthStore();
   const { isClassicLayout } = useSettingsStore();
   const { activeThreadId, setActiveThreadId, fetchThreads, threads } = useThreadStore();
   const { messagesByThread, loadThreadHistory } = useMessageStore();
+  const updateMessage = useMessageStore((s) => s.updateMessage);
 
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [editingMessage, setEditingMessage] = useState<MessageDTO | null>(null);
 
   useEffect(() => {
-    wsService.connect();
+    if (isAuthenticated && token) {
+      wsService.connect();
+      fetchThreads();
+    }
     return () => {
       wsService.disconnect();
     };
-  }, []);
+  }, [isAuthenticated, token, fetchThreads]);
 
   useEffect(() => {
     if (activeThreadId) {
       wsService.subscribeToThread(activeThreadId);
     }
-  }, [activeThreadId]);
+  }, [activeThreadId, username]);
 
-  // Fetch threads on mount to populate the list and names
-  // useEffect(() => {
-  //   fetchThreads();
-  // }, [fetchThreads]);
+  const handleOpenEditModal = (message: MessageDTO) => {
+    setEditingMessage(message);
+  };
+
+  const handleSaveEditedMessage = async (updatedMessage: MessageDTO) => {
+    const targetThreadId = updatedMessage.threadId ?? activeThreadId;
+    if (!targetThreadId) return;
+
+    updateMessage(targetThreadId, { ...updatedMessage, isEdited: true });
+
+    try {
+      await chatApi.editMessage(
+        {
+          threadId: targetThreadId,
+          content: updatedMessage.content,
+        },
+        updatedMessage.id
+      );
+    } catch (error) {
+      console.error('Failed to edit message:', error);
+    }
+  };
 
   const handleSelectThread = async (threadId: number) => {
     setActiveThreadId(threadId);
@@ -65,9 +90,8 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  const currentMessages = messagesByThread[activeThreadId] || [];
+  const currentMessages = (activeThreadId && messagesByThread[activeThreadId]) || [];
 
-  // Find active thread name from store, with fallback
   const activeThread = threads.find((t) => t.id === activeThreadId);
   const activeThreadName = activeThread ? activeThread.name : `Thread #${activeThreadId}`;
 
@@ -109,9 +133,18 @@ const Dashboard: React.FC = () => {
           isLoading={isLoadingMessages}
           isClassic={isClassicLayout}
           currentUsername={username || user?.username}
+          handleEdit={handleOpenEditModal}
         />
 
-        <ChatFooter onSendMessage={handleSendMessage} />
+        {editingMessage !== null ? (
+          <EditMessageModal
+            message={editingMessage}
+            onClose={() => setEditingMessage(null)}
+            onSave={handleSaveEditedMessage}
+          />
+        ) : (
+          <ChatFooter onSendMessage={handleSendMessage} />
+        )}
       </main>
 
       {!isClassicLayout && (
